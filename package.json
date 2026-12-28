@@ -1,6 +1,6 @@
 {
   "name": "dsh-phone-sync",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Share selected DeepSeek Harness desktop sessions with a phone H5 page; view recent message pairs and images and send replies back to the desktop session.",
   "repository": {
     "type": "git",

@@ -10,7 +10,7 @@ const read = (relative) => readFileSync(path.join(root, relative), 'utf8')
 
 test('manifest is publishable and declares a supported DSH runtime', () => {
   assert.equal(manifest.name, 'dsh-phone-sync')
-  assert.equal(manifest.version, '0.1.0')
+  assert.equal(manifest.version, '0.1.1')
   assert.equal(manifest.private, undefined)
   assert.equal(manifest.license, 'MIT')
   assert.match(read('LICENSE'), /^MIT License\r?\n/)
