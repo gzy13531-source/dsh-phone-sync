@@ -1,0 +1,66 @@
+{
+  "name": "dsh-phone-sync",
+  "version": "0.1.0",
+  "description": "Share selected DeepSeek Harness desktop sessions with a phone H5 page; view recent message pairs and images and send replies back to the desktop session.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gzy13531-source/dsh-phone-sync.git"
+  },
+  "homepage": "https://github.com/gzy13531-source/dsh-phone-sync#readme",
+  "bugs": {
+    "url": "https://github.com/gzy13531-source/dsh-phone-sync/issues"
+  },
+  "icon": "icon.svg",
+  "type": "module",
+  "main": "plugin/index.js",
+  "keywords": [
+    "deepseek",
+    "deepseek-harness",
+    "dsh-plugin",
+    "dsh-bundle",
+    "mobile",
+    "phone",
+    "remote",
+    "session"
+  ],
+  "exports": {
+    ".": "./plugin/index.js",
+    "./client": "./client/client.js",
+    "./mobile/*": "./mobile/*",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "plugin",
+    "client",
+    "mobile",
+    "locale",
+    "assets",
+    "cordis.patch.yml",
+    "icon.svg",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test --test-isolation=none test/*.test.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web"
+    }
+  },
+  "engines": {
+    "node": ">=22.12.0",
+    "dsh": "^0.4.0-rc.1"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "license": "MIT",
+  "author": "gzy13531-source (https://github.com/gzy13531-source)"
+}

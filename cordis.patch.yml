@@ -1,0 +1,6 @@
+# dsh-phone-sync bundle layer: register the desktop plugin row.
+# Install from the repository root with:
+#   dsh plugin --profile desktop add file:H:\手机同步界面
+- insert:
+    - id: dsh-phone-sync
+      name: dsh-phone-sync

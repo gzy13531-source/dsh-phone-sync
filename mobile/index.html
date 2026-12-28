@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f3d3a">
+  <meta name="color-scheme" content="light">
+  <title>Harness 手机前台</title>
+  <link rel="icon" href="/phone/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/phone/style.css">
+  <script src="/phone/app.js" defer></script>
+</head>
+<body>
+  <div id="app" class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none">
+            <rect x="6.5" y="2.5" width="11" height="19" rx="2.8" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M10 5.2h4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            <circle cx="12" cy="18" r="1" fill="currentColor"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>Harness 手机前台</h1>
+          <p id="connection-label"><span class="status-dot" id="status-dot"></span><span id="status-text">正在连接桌面端…</span></p>
+        </div>
+      </div>
+      <button id="refresh-btn" class="icon-btn" type="button" aria-label="立即刷新" title="立即刷新">
+        <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+          <path d="M19 8.5A8 8 0 1 0 20 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <path d="M20 4.5v4.2h-4.2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </header>
+
+    <section id="auth-screen" class="auth-screen hidden" aria-labelledby="auth-title">
+      <div class="auth-card">
+        <span class="auth-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="30" height="30" fill="none">
+            <rect x="4.5" y="10" width="15" height="10.5" rx="2.6" stroke="currentColor" stroke-width="1.7"/>
+            <path d="M8 10V7.8a4 4 0 0 1 8 0V10" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            <circle cx="12" cy="15" r="1.3" fill="currentColor"/>
+          </svg>
+        </span>
+        <h2 id="auth-title">需要访问令牌</h2>
+        <p>请打开桌面端 Harness 的「手机同步」插件，复制带令牌的完整访问地址，或在下方粘贴令牌。</p>
+        <form id="auth-form" class="auth-form">
+          <label for="token-input">访问令牌</label>
+          <input id="token-input" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="粘贴桌面插件里显示的令牌">
+          <button type="submit" class="primary-btn">进入手机前台</button>
+        </form>
+        <p id="auth-error" class="auth-error hidden" role="alert"></p>
+      </div>
+    </section>
+
+    <section id="main-screen" class="main-screen hidden">
+      <nav id="session-strip" class="session-strip hidden" aria-label="同步的会话">
+        <div id="session-chips" class="chips"></div>
+      </nav>
+
+      <section id="selection-empty" class="empty-state hidden">
+        <span class="empty-art" aria-hidden="true">
+          <svg viewBox="0 0 64 64" width="64" height="64" fill="none">
+            <rect x="14" y="10" width="36" height="44" rx="6" stroke="currentColor" stroke-width="2"/>
+            <path d="M23 24h18M23 32h12M23 40h8" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="47" cy="48" r="9" fill="#e8f2ee" stroke="currentColor" stroke-width="2"/>
+            <path d="M43.5 48h7M47 44.5v7" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <h2>还没有同步的会话</h2>
+        <p>请在桌面端 Harness 的「手机同步」插件中勾选要展示的会话并保存设置，然后点右上角刷新。</p>
+      </section>
+
+      <main id="chat" class="chat hidden" aria-label="会话内容">
+        <header id="chat-header" class="chat-header">
+          <div class="chat-title-row">
+            <h2 id="chat-title" class="chat-title">会话</h2>
+            <span id="running-badge" class="running-badge hidden"><span class="running-dot"></span>桌面端运行中</span>
+          </div>
+          <p id="chat-sub" class="chat-sub"></p>
+        </header>
+        <div id="messages" class="messages" role="log" aria-live="polite" aria-relevant="additions text"></div>
+        <p id="chat-error" class="chat-error hidden" role="alert"></p>
+        <section id="interactions" class="interactions hidden" aria-label="等待你处理的审批和提问" aria-live="polite"></section>
+      </main>
+
+      <form id="composer" class="composer hidden" autocomplete="off">
+        <p id="composer-error" class="composer-error hidden" role="alert"></p>
+        <div class="composer-row">
+          <label class="sr-only" for="message-input">回复消息</label>
+          <textarea id="message-input" rows="1" maxlength="30000" placeholder="回复给桌面端 Harness…" enterkeyhint="enter"></textarea>
+          <button id="send-btn" type="submit" class="send-btn" aria-label="发送到桌面">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true">
+              <path d="M4 11.6 20.2 4.2l-6.3 15.6-2.5-6.2L4 11.6Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+              <path d="m11.4 13.6 4.2-5.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            <span id="send-label">发送</span>
+          </button>
+        </div>
+        <p class="composer-hint">回复会发送到桌面端 Harness，由桌面端执行。</p>
+      </form>
+    </section>
+
+    <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="图片预览">
+      <button id="lightbox-close" class="lightbox-close" type="button" aria-label="关闭图片预览">×</button>
+      <img id="lightbox-img" alt="会话图片大图">
+    </div>
+    <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+  </div>
+  <noscript>需要启用 JavaScript 才能使用 Harness 手机前台。</noscript>
+</body>
+</html>

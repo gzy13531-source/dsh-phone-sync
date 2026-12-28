@@ -1,0 +1,10 @@
+node_modules/
+*.tgz
+.npm-cache/
+.pnpm-store/
+.pack-test/
+.dsh-test/
+.tmp-*
+*.log
+.DS_Store
+Thumbs.db

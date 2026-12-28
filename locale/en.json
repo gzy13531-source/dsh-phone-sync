@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Phone sync",
+    "description": "Open “手机同步” in the DeepSeek Harness desktop sidebar to choose which chat sessions your phone can see and how many recent question-and-reply pairs to show for each session (default 5). The phone H5 page is display-only: it shows those recent pairs and their images over a token-protected local-network HTTP address, and sends typed replies back to the desktop session, where the Harness agent runs them. The phone never runs an agent or accesses files or a terminal. The connection is HTTP, not HTTPS; use it only on a trusted network and keep the access link private. No reminders."
+  }
+}
