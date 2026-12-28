@@ -154,3 +154,16 @@ test('mobile interactions sit at the bottom and accepted answers keep the questi
   assert.ok(mobileJs.includes('r: data.replies'))
   assert.ok(mobileJs.includes('box.scrollTop = box.scrollHeight'))
 })
+
+test('mobile timeline renders every Harness message separately and interleaves phone replies by time', () => {
+  assert.ok(mobileJs.includes('function assistantMessagesOf(pair)'))
+  assert.ok(mobileJs.includes('if (Array.isArray(pair.assistants)) return pair.assistants'))
+  assert.ok(mobileJs.includes("timeline.push({ type: 'message', role: 'user'"))
+  assert.ok(mobileJs.includes("type: 'message', role: 'assistant'"))
+  assert.ok(mobileJs.includes('assistants.forEach(function (message, assistantIndex)'))
+  assert.ok(mobileJs.includes("box.appendChild(createMessage(item.role, item.message))"))
+  assert.ok(mobileJs.includes("timeline.push({ type: 'reply'"))
+  assert.ok(mobileJs.includes('return a.order - b.order'))
+  assert.equal(mobileJs.includes('createPair'), false, 'pairs must not collapse multiple Harness messages into one bubble')
+  assert.equal(mobileJs.includes('last.assistant.text'), false)
+})

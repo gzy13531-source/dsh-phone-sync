@@ -1,9 +1,11 @@
 /**
  * Pure history shaping for dsh-phone-sync.
  *
- * A "pair" is one human user message plus every visible assistant text/image
- * produced before the next human message. Tool calls, reasoning, context
- * injections and file blocks never leave the desktop through this module.
+ * A "pair" is one human user message plus every visible assistant message
+ * produced before the next human message. Each assistant message stays its
+ * own segment (so a progress update and a final answer are not merged).
+ * Tool calls, reasoning, context injections and file blocks never leave the
+ * desktop through this module.
  */
 
 export const MAX_PAIRS = 50
@@ -52,6 +54,7 @@ export function extractMessages(events) {
         id: `u-${event.seq}`,
         user: { seq: event.seq, time: Number(event.time) || 0, ...visible },
         assistant: null,
+        assistants: [],
       })
       continue
     }
@@ -60,22 +63,25 @@ export function extractMessages(events) {
     if (visible.text === '' && visible.images.length === 0) continue
     const last = messages[messages.length - 1]
     if (!last) continue
-    if (!last.assistant) {
-      last.assistant = {
-        seq: event.seq,
-        time: Number(event.time) || 0,
-        ...visible,
-        interrupted: event.data.interrupted === true,
-      }
-    } else {
-      last.assistant.seq = event.seq
-      last.assistant.time = Number(event.time) || 0
-      if (visible.text !== '') last.assistant.text = last.assistant.text === '' ? visible.text : `${last.assistant.text}\n\n${visible.text}`
-      last.assistant.images.push(...visible.images)
-      last.assistant.interrupted = event.data.interrupted === true
+    const assistant = {
+      seq: event.seq,
+      time: Number(event.time) || 0,
+      ...visible,
+      interrupted: event.data.interrupted === true,
     }
+    if (!Array.isArray(last.assistants)) last.assistants = []
+    last.assistants.push(assistant)
+    // `assistant` is kept as a compatibility alias for the latest segment.
+    last.assistant = assistant
   }
   return messages
+}
+
+/** All visible assistant segments of a pair, including data shaped by older versions. */
+export function assistantMessagesOf(pair) {
+  if (!pair) return []
+  if (Array.isArray(pair.assistants)) return pair.assistants
+  return pair.assistant ? [pair.assistant] : []
 }
 
 /**

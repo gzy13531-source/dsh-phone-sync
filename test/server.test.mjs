@@ -821,3 +821,82 @@ test('local Markdown images are scoped to visible pairs and validated before ser
   assert.equal(stillVisible.status, 200)
   assert.deepEqual(Buffer.from(await stillVisible.arrayBuffer()), PNG_BYTES)
 })
+
+test('phone detail keeps each Harness assistant message separate and serves images from earlier segments', async (t) => {
+  const sessionId = 'sess-multi-assistant'
+  const at = BASE_TIME
+  const firstText = '我先确认这个 GitHub 仓库的当前状态和本机推送凭据。'
+  const finalText = '已把能提前完成的步骤都做完了：'
+  const imageBytes = Buffer.from('PNG-MIDDLE')
+  const events = [
+    {
+      seq: 1, time: at, surfaceOp: 'append', type: 'user/message',
+      data: { source: { kind: 'user' }, content: [{ type: 'text', text: '好了，可以开始下一步了' }] },
+    },
+    {
+      seq: 2, time: at + 1_000, surfaceOp: 'append', type: 'assistant/message',
+      data: { message: { role: 'assistant', content: [{ type: 'text', text: firstText }] }, interrupted: false },
+    },
+    {
+      seq: 3, time: at + 5_000, surfaceOp: 'append', type: 'assistant/message',
+      data: {
+        message: {
+          role: 'assistant',
+          content: [
+            {
+              type: 'image',
+              attachment: { attachmentId: 'mid-image', mediaType: 'image/png', bytes: imageBytes.length, width: 2, height: 1, name: 'mid.png' },
+            },
+            { type: 'text', text: '中间进度' },
+          ],
+        },
+        interrupted: false,
+      },
+    },
+    {
+      seq: 4, time: at + 9_000, surfaceOp: 'append', type: 'assistant/message',
+      data: { message: { role: 'assistant', content: [{ type: 'text', text: finalText }] }, interrupted: false },
+    },
+  ]
+  const summary = {
+    sessionId, title: '多段回复', cwd: 'H:\\work', updatedAt: at + 9_000,
+    running: false, agentAvailable: true, blank: false,
+  }
+  const controller = new FakeController([summary], { [sessionId]: events })
+  const attachments = {
+    async readImage(ref) { return { ref, data: imageBytes } },
+  }
+  const dataDir = mkdtempSync(join(tmpdir(), 'dsh-phone-sync-multi-'))
+  const port = await getFreePort()
+  const service = createPhoneService({
+    controller, attachments,
+    config: { host: '127.0.0.1', port, portAttempts: 5, dataDir },
+    logger: { info() {}, warn() {} },
+  })
+  t.after(async () => {
+    await service.stop()
+    rmSync(dataDir, { recursive: true, force: true })
+  })
+  assert.equal(await service.start(), port)
+  const base = `http://127.0.0.1:${port}`
+  const token = service.settings.data.token
+  const auth = { Authorization: `Bearer ${token}` }
+  const saved = await fetch(base + '/api/admin/settings', {
+    method: 'PUT',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ pairCount: 5, selected: { [sessionId]: { pairs: 5 } } }),
+  })
+  assert.equal(saved.status, 200, await saved.text())
+
+  const detail = await (await fetch(`${base}/api/sessions/${sessionId}`, { headers: auth })).json()
+  assert.equal(detail.pairs.length, 1)
+  assert.deepEqual(detail.pairs[0].assistants.map((item) => item.text), [firstText, '中间进度', finalText])
+  assert.equal(detail.pairs[0].assistants[1].time, at + 5_000)
+  assert.equal(detail.pairs[0].assistant.text, detail.pairs[0].assistants[2].text, 'assistant alias is the latest segment')
+
+  const image = detail.pairs[0].assistants[1].images[0]
+  assert.equal(image.url, `/api/sessions/${sessionId}/attachments/mid-image`)
+  const served = await fetch(base + image.url, { headers: auth })
+  assert.equal(served.status, 200)
+  assert.deepEqual(Buffer.from(await served.arrayBuffer()), imageBytes)
+})

@@ -323,17 +323,37 @@
     box.replaceChildren()
     var timeline = []
     pairs.forEach(function (pair, index) {
-      timeline.push({ type: 'pair', order: index, time: pair && pair.user && pair.user.time ? pair.user.time : 0, pair: pair })
+      if (!pair) return
+      var baseOrder = index * 1000
+      var userTime = pair.user && Number(pair.user.time) ? Number(pair.user.time) : 0
+      var assistants = assistantMessagesOf(pair)
+      if (pair.user) {
+        timeline.push({ type: 'message', role: 'user', order: baseOrder, time: userTime, message: pair.user })
+      }
+      if (assistants.length === 0) {
+        // Pending placeholder belongs to the user's turn; newer phone replies
+        // to that turn still sort after it by their own timestamps.
+        timeline.push({ type: 'pending', order: baseOrder + 999, time: userTime })
+      } else {
+        // Every visible Harness message is its own bubble, even when approvals
+        // or phone replies happened between two assistant updates.
+        assistants.forEach(function (message, assistantIndex) {
+          var assistantTime = Number(message && message.time) || 0
+          timeline.push({
+            type: 'message', role: 'assistant', order: baseOrder + assistantIndex + 1,
+            time: assistantTime, message: message,
+          })
+        })
+      }
     })
     replies.sort(function (a, b) {
       return (Number(a && a.resolvedAt) || 0) - (Number(b && b.resolvedAt) || 0)
     })
     replies.forEach(function (reply, index) {
-      timeline.push({ type: 'reply', order: index, time: Number(reply && reply.resolvedAt) || 0, reply: reply })
+      timeline.push({ type: 'reply', order: pairs.length * 1000 + index + 1, time: Number(reply && reply.resolvedAt) || 0, reply: reply })
     })
     timeline.sort(function (a, b) {
       if (a.time !== b.time) return a.time - b.time
-      if (a.type !== b.type) return a.type === 'pair' ? -1 : 1
       return a.order - b.order
     })
     if (timeline.length === 0) {
@@ -343,7 +363,9 @@
       box.appendChild(empty)
     } else {
       timeline.forEach(function (item) {
-        box.appendChild(item.type === 'pair' ? createPair(item.pair) : createReplyMessage(item.reply))
+        if (item.type === 'message') box.appendChild(createMessage(item.role, item.message))
+        else if (item.type === 'pending') box.appendChild(createPendingAssistant())
+        else box.appendChild(createReplyMessage(item.reply))
       })
     }
     var note = document.createElement('p')
@@ -718,17 +740,10 @@
     else pollNow()
   }
 
-  function createPair(pair) {
-    var wrapper = document.createElement('div')
-    wrapper.className = 'pair'
-    wrapper.dataset.pairId = pair.id || ''
-    if (pair.user) wrapper.appendChild(createMessage('user', pair.user))
-    if (pair.assistant) {
-      wrapper.appendChild(createMessage('assistant', pair.assistant))
-    } else {
-      wrapper.appendChild(createPendingAssistant())
-    }
-    return wrapper
+  function assistantMessagesOf(pair) {
+    if (!pair) return []
+    if (Array.isArray(pair.assistants)) return pair.assistants
+    return pair.assistant ? [pair.assistant] : []
   }
 
   function createMessage(role, message) {

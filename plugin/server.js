@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url'
 import { randomUUID, timingSafeEqual } from 'node:crypto'
 import { networkInterfaces } from 'node:os'
 import {
-  MIN_PAIRS, MAX_PAIRS, buildWindow, countHumans, latestSeq,
+  MIN_PAIRS, MAX_PAIRS, assistantMessagesOf, buildWindow, countHumans, latestSeq,
 } from './history.js'
 import {
   MAX_LOCAL_IMAGE_BYTES, extractMarkdownImages, sniffImageMediaType,
@@ -242,13 +242,21 @@ function serializeMessage(message, sessionId, cwd = '') {
 }
 
 function serializePair(pair, sessionId, cwd = '') {
+  const assistants = assistantMessagesOf(pair).map((assistant) => ({
+    ...serializeMessage(assistant, sessionId, cwd),
+    interrupted: assistant.interrupted === true,
+  }))
   return {
     id: pair.id,
     user: serializeMessage(pair.user, sessionId, cwd),
-    assistant: pair.assistant
-      ? { ...serializeMessage(pair.assistant, sessionId, cwd), interrupted: pair.assistant.interrupted === true }
-      : null,
+    // Compatibility alias: the latest visible assistant segment of the pair.
+    assistant: assistants.length > 0 ? assistants[assistants.length - 1] : null,
+    assistants,
   }
+}
+
+function messagesOfPair(pair) {
+  return [pair.user, ...assistantMessagesOf(pair)]
 }
 
 function repliesInWindow(store, sessionId, window) {
@@ -447,7 +455,7 @@ export function createPhoneService({ controller, attachments, gateway = null, co
       const window = await loadWindow(controller, sessionId, limit)
       let ref = null
       for (const pair of window.pairs) {
-        for (const message of [pair.user, pair.assistant]) {
+        for (const message of messagesOfPair(pair)) {
           if (!message) continue
           const found = (message.images || []).find((image) => String(image.attachmentId) === itemId)
           if (found) { ref = found; break }
@@ -484,7 +492,7 @@ export function createPhoneService({ controller, attachments, gateway = null, co
       // A media key is honoured only when it is produced by a local Markdown
       // image inside the currently shared pairs. The client never sends a path.
       for (const pair of window.pairs) {
-        for (const message of [pair.user, pair.assistant]) {
+        for (const message of messagesOfPair(pair)) {
           if (!message) continue
           const found = extractMarkdownImages(message.text || '', summary.cwd || '')
             .images.find((image) => image.key === itemId)
