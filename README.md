@@ -1,6 +1,6 @@
-你还在为人离开电脑而无法查看和操作harness而烦恼么？本插件的作用就是将harness上的消息、图片、权限审批和提问选择送到手机端H5网页上，让你通过手机端H5操作电脑上的deepseek harness！当然，插件本体功能只在局域网内实现手机端H5网页操作，上公网网络风险太高，而且想必各位大佬都有自己的从公网链接自家局域网的方法。
-
 # 手机同步界面（dsh-phone-sync）
+
+你还在为人离开电脑而无法查看和操作harness而烦恼么？本插件的作用就是将harness上的消息、图片、权限审批和提问选择送到手机端H5网页上，让你通过手机端H5操作电脑上的deepseek harness！当然，插件本体功能只在局域网内实现手机端H5网页操作，上公网网络风险太高，而且想必各位大佬都有自己的从公网链接自家局域网的方法。
 
 DeepSeek Harness 桌面端插件 + 配套手机 H5 前台。
 
@@ -9,6 +9,8 @@ DeepSeek Harness 桌面端插件 + 配套手机 H5 前台。
 手机 H5 只做一件事：**把桌面 Harness 中选定的会话拿到手机上看，并把你的文字回复、权限审批和提问选择送回桌面 Harness**。它不运行 Agent，不直接读写文件，也不提供终端，也不会替你自动批准或自动选择。手机上的回复通过桌面 Harness 的 `SessionController.prompt` 进入对应会话，由桌面端的 Agent 正常执行；审批与提问由桌面 Harness 的审批/提问机制确认后生效。
 
 > **English overview.** Phone Sync adds a “手机同步” panel to the DeepSeek Harness desktop sidebar. Choose which sessions the phone may see and how many recent question-and-reply pairs to load per session (default 5). The bundled mobile H5 page is a remote front-end: it reads those recent pairs and their images, shows pending permission approvals and model questions, and sends your typed replies and choices back through a token-protected local-network HTTP endpoint. The desktop Harness remains the only place where agents execute and where approvals and answers are applied. The phone never runs an agent or accesses files or a terminal, and it never approves or chooses on its own. No reminders.
+>
+> Still worried that you can't view or operate Harness when you're away from your computer? This plugin sends Harness messages, images, permission approvals, and question choices to a mobile H5 web page, so you can operate DeepSeek Harness on your computer from your phone! Of course, the plugin itself only supports operating the phone H5 page within a LAN; exposing it to the public internet is too risky, and I'm sure many of you power users have your own way to connect to your home LAN from the public internet.
 
 ## 功能
 
